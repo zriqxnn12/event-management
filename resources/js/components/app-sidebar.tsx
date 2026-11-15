@@ -30,21 +30,29 @@ export function AppSidebar() {
             href: dashboard(),
             icon: LayoutGrid,
         },
-        {
-            title: 'Event',
-            href: vendorEventsIndex().url,
-            icon: CalendarDays,
-        },
+        ...(!isAdmin
+            ? [
+                  {
+                      title: 'Event',
+                      href: vendorEventsIndex().url,
+                      icon: CalendarDays,
+                  },
+              ]
+            : []),
         {
             title: 'Orders',
             href: ordersIndex().url,
             icon: ShoppingCart,
         },
-        {
-            title: 'Check-in',
-            href: checkInIndex().url,
-            icon: ScanLine,
-        },
+        ...(!isAdmin
+            ? [
+                  {
+                      title: 'Check-in',
+                      href: checkInIndex().url,
+                      icon: ScanLine,
+                  },
+              ]
+            : []),
         {
             title: 'Penarikan Dana',
             href: withdrawalsIndex().url,

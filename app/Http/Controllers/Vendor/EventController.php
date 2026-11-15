@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Vendor\StoreEventRequest;
 use App\Http\Requests\Vendor\UpdateEventRequest;
 use App\Models\Event;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,14 +22,14 @@ class EventController extends Controller
      */
     public function index(Request $request): Response
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
-        $isAdmin = $user->role === 'admin';
+        abort_if($user->role === 'admin', 403, 'Fitur manajemen event hanya untuk role vendor.');
 
         $status = $request->query('status', 'all');
 
         $events = Event::query()
-            ->when(! $isAdmin, fn ($q) => $q->where('user_id', $user->id))
+            ->where('user_id', $user->id)
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
             ->with(['user:id,name,username'])
             ->withCount(['tickets', 'coupons'])
@@ -39,7 +40,7 @@ class EventController extends Controller
         return Inertia::render('vendor/events/index', [
             'events' => $events,
             'filters' => ['status' => $status],
-            'isAdmin' => $isAdmin,
+            'isAdmin' => false,
         ]);
     }
 
@@ -48,6 +49,8 @@ class EventController extends Controller
      */
     public function create(): Response
     {
+        abort_if(Auth::user()->role === 'admin', 403, 'Fitur manajemen event hanya untuk role vendor.');
+
         return Inertia::render('vendor/events/create');
     }
 

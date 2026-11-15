@@ -24,7 +24,7 @@ class CheckInController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $isAdmin = $user->role === 'admin';
+        abort_if($user->role === 'admin', 403, 'Fitur check-in hanya untuk role vendor.');
 
         $selectedEventId = $request->query('event_id');
 
@@ -32,11 +32,8 @@ class CheckInController extends Controller
         $eventsQuery = Event::withCount([
             'orders as total_orders_count' => fn ($q) => $q->where('payment_status', 'paid'),
             'orders as checked_in_count' => fn ($q) => $q->where('payment_status', 'paid')->whereNotNull('checked_in_at'),
-        ])->orderByDesc('start_date');
-
-        if (! $isAdmin) {
-            $eventsQuery->where('user_id', $user->id);
-        }
+        ])->where('user_id', $user->id)
+            ->orderByDesc('start_date');
 
         $events = $eventsQuery->get(['id', 'title', 'start_date', 'end_date', 'cover_image', 'status', 'user_id'])
             ->map(fn ($e) => [
@@ -55,13 +52,7 @@ class CheckInController extends Controller
         $selectedEvent = null;
 
         if ($selectedEventId) {
-            $eventQuery = Event::query();
-
-            if (! $isAdmin) {
-                $eventQuery->where('user_id', $user->id);
-            }
-
-            $selectedEvent = $eventQuery->find((int) $selectedEventId);
+            $selectedEvent = Event::where('user_id', $user->id)->find((int) $selectedEventId);
 
             if ($selectedEvent) {
                 $search = $request->query('search');
@@ -114,7 +105,7 @@ class CheckInController extends Controller
                 'search' => $request->query('search'),
                 'checked_in' => $request->query('checked_in', 'all'),
             ],
-            'isAdmin' => $isAdmin,
+            'isAdmin' => false,
         ]);
     }
 
@@ -126,7 +117,7 @@ class CheckInController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $isAdmin = $user->role === 'admin';
+        abort_if($user->role === 'admin', 403, 'Fitur check-in hanya untuk role vendor.');
 
         $validated = $request->validate([
             'order_number' => ['required', 'string'],
@@ -145,7 +136,7 @@ class CheckInController extends Controller
         }
 
         // Authorization: vendor can only check in attendees for their own events
-        if (! $isAdmin && $order->event?->user_id !== $user->id) {
+        if ($order->event?->user_id !== $user->id) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki akses untuk melakukan check-in pada event ini.',
@@ -202,7 +193,7 @@ class CheckInController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $isAdmin = $user->role === 'admin';
+        abort_if($user->role === 'admin', 403, 'Fitur check-in hanya untuk role vendor.');
 
         $orderNumber = $request->query('order_number');
 
@@ -218,7 +209,7 @@ class CheckInController extends Controller
             return response()->json(['success' => false, 'message' => 'Order tidak ditemukan.'], 404);
         }
 
-        if (! $isAdmin && $order->event?->user_id !== $user->id) {
+        if ($order->event?->user_id !== $user->id) {
             return response()->json(['success' => false, 'message' => 'Anda tidak memiliki akses untuk event ini.'], 403);
         }
 

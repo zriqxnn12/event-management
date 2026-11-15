@@ -19,12 +19,14 @@ import {
     ArrowUpRight,
     ShieldCheck,
     Store,
+    Wallet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { dashboard } from '@/routes';
 import { create as eventsCreate, index as eventsIndex } from '@/actions/App/Http/Controllers/Vendor/EventController';
 import { index as ordersIndex } from '@/actions/App/Http/Controllers/OrderController';
+import { index as withdrawalsIndex } from '@/actions/App/Http/Controllers/WithdrawalController';
 import type { BreadcrumbItem, User } from '@/types';
 
 export type DashboardStats = {
@@ -251,7 +253,7 @@ export default function Dashboard({
             <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8">
                 {/* Welcome Header */}
                 <div className="flex flex-col gap-4 rounded-2xl border-2 border-foreground bg-card p-6 shadow-[4px_4px_0px_0px_#000] md:flex-row md:items-center md:justify-between dark:shadow-[4px_4px_0px_0px_#fff]">
-                    <div className="space-y-1">
+                    <div className="space-y-1 max-w-2xl">
                         <div className="flex items-center gap-2">
                             <span className="inline-flex size-2 rounded-full bg-emerald-500 animate-pulse" />
                             <Badge
@@ -273,7 +275,7 @@ export default function Dashboard({
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="flex shrink-0 flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                         {isAdmin ? (
                             <>
                                 <Button
@@ -288,24 +290,13 @@ export default function Dashboard({
                                     </Link>
                                 </Button>
                                 <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="border-2 border-foreground font-bold shadow-[2px_2px_0px_0px_#000] hover:-translate-y-0.5 active:translate-y-0"
-                                    asChild
-                                >
-                                    <Link href={eventsIndex().url}>
-                                        <CalendarDays className="mr-1.5 size-4" />
-                                        Semua Event
-                                    </Link>
-                                </Button>
-                                <Button
                                     size="sm"
                                     className="border-2 border-foreground bg-primary font-bold text-primary-foreground shadow-[3px_3px_0px_0px_#000] hover:-translate-y-0.5 hover:bg-primary/90 active:translate-y-0"
                                     asChild
                                 >
-                                    <Link href={eventsCreate().url}>
-                                        <Plus className="mr-1.5 size-4 stroke-[3]" />
-                                        Buat Event
+                                    <Link href={withdrawalsIndex().url}>
+                                        <Wallet className="mr-1.5 size-4" />
+                                        Review Penarikan Dana
                                     </Link>
                                 </Button>
                             </>
@@ -887,17 +878,19 @@ export default function Dashboard({
                             </div>
                         </div>
 
-                        <div className="mt-5 flex items-center justify-between border-t-2 border-foreground/15 pt-3 text-xs">
-                            <span className="font-medium text-muted-foreground">
-                                {isAdmin ? 'Kelola atau pantau event lebih detail?' : 'Ingin menjangkau segmen baru?'}
-                            </span>
-                            <Link
-                                href={eventsIndex().url}
-                                className="flex items-center gap-1 font-bold text-primary underline hover:text-primary/80"
-                            >
-                                {isAdmin ? 'Lihat semua event platform' : 'Buat kategori event baru'} <ArrowUpRight className="size-3.5" />
-                            </Link>
-                        </div>
+                        {!isAdmin && (
+                            <div className="mt-5 flex items-center justify-between border-t-2 border-foreground/15 pt-3 text-xs">
+                                <span className="font-medium text-muted-foreground">
+                                    Ingin menjangkau segmen baru?
+                                </span>
+                                <Link
+                                    href={eventsIndex().url}
+                                    className="flex items-center gap-1 font-bold text-primary underline hover:text-primary/80"
+                                >
+                                    Buat kategori event baru <ArrowUpRight className="size-3.5" />
+                                </Link>
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -1032,15 +1025,17 @@ export default function Dashboard({
                                         <p className="text-xs text-muted-foreground mb-3">
                                             Mulai publikasikan event sekarang.
                                         </p>
-                                        <Button
-                                            size="sm"
-                                            className="border-2 border-foreground font-bold shadow-[2px_2px_0px_0px_#000]"
-                                            asChild
-                                        >
-                                            <Link href={eventsCreate().url}>
-                                                Buat Event Sekarang
-                                            </Link>
-                                        </Button>
+                                        {!isAdmin && (
+                                            <Button
+                                                size="sm"
+                                                className="border-2 border-foreground font-bold shadow-[2px_2px_0px_0px_#000]"
+                                                asChild
+                                            >
+                                                <Link href={eventsCreate().url}>
+                                                    Buat Event Sekarang
+                                                </Link>
+                                            </Button>
+                                        )}
                                     </div>
                                 ) : (
                                     upcomingEvents.map((evt) => {
@@ -1080,16 +1075,18 @@ export default function Dashboard({
                                                         </p>
                                                     </div>
 
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="size-7 p-0 border border-foreground shrink-0"
-                                                        asChild
-                                                    >
-                                                        <Link href={eventsIndex().url}>
-                                                            <ChevronRight className="size-4" />
-                                                        </Link>
-                                                    </Button>
+                                                    {!isAdmin && (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            className="size-7 p-0 border border-foreground shrink-0"
+                                                            asChild
+                                                        >
+                                                            <Link href={eventsIndex().url}>
+                                                                <ChevronRight className="size-4" />
+                                                            </Link>
+                                                        </Button>
+                                                    )}
                                                 </div>
 
                                                 {/* Quota Progress */}
@@ -1116,16 +1113,18 @@ export default function Dashboard({
                             </div>
                         </div>
 
-                        <div className="mt-4 border-t-2 border-foreground/15 pt-3">
-                            <Button
-                                className="w-full border-2 border-foreground bg-primary font-bold text-primary-foreground shadow-[2px_2px_0px_0px_#000] hover:bg-primary/90"
-                                asChild
-                            >
-                                <Link href={eventsCreate().url}>
-                                    <Plus className="mr-1.5 size-4" /> Tambah Event Baru
-                                </Link>
-                            </Button>
-                        </div>
+                        {!isAdmin && (
+                            <div className="mt-4 border-t-2 border-foreground/15 pt-3">
+                                <Button
+                                    className="w-full border-2 border-foreground bg-primary font-bold text-primary-foreground shadow-[2px_2px_0px_0px_#000] hover:bg-primary/90"
+                                    asChild
+                                >
+                                    <Link href={eventsCreate().url}>
+                                        <Plus className="mr-1.5 size-4" /> Tambah Event Baru
+                                    </Link>
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
